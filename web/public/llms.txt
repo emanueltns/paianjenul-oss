@@ -1,0 +1,24 @@
+# Paianjenul
+
+> Romanian company lookups from official public data: the national trade register (ONRC), financial statements filed with ANAF, EU VAT registration (VIES), and the EU, UN and US (OFAC) sanctions lists. Web app, hosted MCP server for AI assistants, a command-line tool (npm: paianjenul), and a REST API.
+
+## For AI assistants
+
+- MCP server (Streamable HTTP, OAuth 2.1 sign-in): https://www.paianjenul.ro/mcp
+- Claude Code plugin: https://github.com/emanueltns/paianjenul-plugin
+- Command line: `npx paianjenul login`, then `npx paianjenul company <cui>` (https://www.npmjs.com/package/paianjenul)
+- Tools: search_companies, get_company, get_financials, check_vat, check_sanctions, get_connections, search_person, advanced_search (Pro), list_companies (Pro), get_person_portfolio (Pro), get_satellite_view (Pro)
+- Free plan: 5 lookups per Romanian day (the same company or person again the same day is free). Pro: unlimited (fair use 500 per day) plus the Pro tools.
+
+## Pages
+
+- [Plans and how to connect an assistant](https://www.paianjenul.ro/pro)
+- [Investigate a company](https://www.paianjenul.ro/investigate): search by name or CUI, map of connections
+- [Public roadmap and requests](https://www.paianjenul.ro/cereri)
+- [Privacy policy](https://www.paianjenul.ro/privacy), including assistant access
+- [Terms](https://www.paianjenul.ro/termeni)
+
+## API
+
+- REST v1, bearer API key from https://www.paianjenul.ro/cont
+- GET /api/v1/search?q= ; /api/v1/company/{cui} ; /api/v1/company/{cui}/financials ; /api/v1/vat/{cui} ; /api/v1/sanctions?cui= or ?name= ; /api/v1/company/{cui}/connections ; /api/v1/person?name= ; /api/v1/advanced ; /api/v1/companies?county=&caen= ; /api/v1/person/portfolio?name=&cui= ; /api/v1/usage

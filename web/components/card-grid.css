@@ -1,0 +1,14 @@
+/* components/card-grid.js. Before the first measure (and on a phone or a
+   print) a plain grid: cards side by side in rows, never on top of each
+   other. Measured on a wide screen, the rows shrink to 4px and each card spans
+   its own height plus the 18px gap (--card-rows, set by the script). */
+.card-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; align-items: start; }
+.card-grid-item { min-width: 0; }
+.card-grid-item:empty { display: none; }
+@media (min-width: 821px) {
+  .card-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media screen and (min-width: 821px) {
+  .card-grid[data-ready] { row-gap: 0; grid-auto-rows: 4px; }
+  .card-grid[data-ready] > .card-grid-item { grid-row-end: span var(--card-rows, 1); }
+}

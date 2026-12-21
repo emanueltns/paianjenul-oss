@@ -1,0 +1,20 @@
+# systemd unit for the data service, as the hosted service runs it.
+# Copy to /etc/systemd/system/paianjenul-api.service, set the two paths,
+# then: systemctl daemon-reload && systemctl enable --now paianjenul-api
+# With this unit in place, set PAIANJENUL_API_UNIT=paianjenul-api in .env so
+# refresh.py restarts the service after it swaps in a new build.
+[Unit]
+Description=Paianjenul data service
+After=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/paianjenul/api
+EnvironmentFile=/opt/paianjenul/api/.env
+ExecStart=/usr/bin/python3 /opt/paianjenul/api/server.py
+Restart=always
+RestartSec=3
+MemoryMax=600M
+
+[Install]
+WantedBy=multi-user.target

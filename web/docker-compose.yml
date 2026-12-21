@@ -1,0 +1,24 @@
+# A starting point, not test-run for this release: MongoDB plus the site.
+# The data service (../api) runs on the host; give its address and key below.
+services:
+  mongo:
+    image: mongo:7
+    volumes:
+      - mongo_data:/data/db
+
+  app:
+    build: .
+    ports:
+      - "3000:3000"
+    depends_on:
+      - mongo
+    environment:
+      - MONGO_URL=mongodb://mongo:27017
+      - DB_NAME=paianjenul
+      - NEXT_PUBLIC_BASE_URL=http://localhost:3000
+      - ANAF_UPSTREAM_BASE=${ANAF_UPSTREAM_BASE:?set it to the address of your data service, ending in /api}
+      - ANAF_UPSTREAM_KEY=${ANAF_UPSTREAM_KEY:?set it to the PAIANJENUL_API_KEY of your data service}
+      - NAME_KEY_SECRET=${NAME_KEY_SECRET:?any long random string}
+
+volumes:
+  mongo_data:

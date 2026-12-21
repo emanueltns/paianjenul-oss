@@ -1,0 +1,16 @@
+User-agent: *
+Allow: /
+Disallow: /investigate
+Disallow: /api/
+Disallow: /cont
+Disallow: /oauth/
+
+# ChatGPT's crawler and its browsing agent may read the public pages (owner,
+# 2026-10-05) so assistants can find and cite paianjenul.ro. The live tool
+# and the API stay closed to every bot through the rules above.
+
+User-agent: CCBot
+Disallow: /
+
+Sitemap: https://www.paianjenul.ro/sitemap.xml
+Sitemap: https://www.paianjenul.ro/sitemap-firme.xml

@@ -1,0 +1,25 @@
+# secrets and local settings
+.env
+.env.local
+.env.*.local
+*.pem
+
+# data built or downloaded at run time, never committed
+*.db
+*.db.tmp
+*.db-journal
+*.csv
+*.CSV
+*.log
+state/
+api/fin_*.txt
+api/public_suppress.txt
+api/risk_bench.json
+
+# builds and dependencies
+node_modules/
+.next/
+out/
+__pycache__/
+.DS_Store
+api/county_stats.json

@@ -1,0 +1,532 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    /* Theme-able tokens — dark (default) */
+    --bg-deep: #0a0a10;
+    --bg-panel: #0c0c14;
+    --bg-node: #0f1015;
+    --bg-surface: #0f1015;
+    --bg-dots: #1a1520;
+    --text-primary: #f1f5f9;
+    --text-secondary: #94a3b8;
+    --text-muted: #64748b;
+    --border-panel: rgba(127, 29, 29, 0.2);
+    --border-subtle: rgba(51, 65, 85, 0.4);
+    --minimap-bg: #0f1015;
+    --minimap-mask: rgba(10,10,16,0.8);
+    --minimap-border: rgba(40,20,30,0.6);
+    --scrollbar-thumb: hsl(215 28% 25%);
+    --scrollbar-hover: hsl(215 28% 35%);
+    --controls-bg: hsl(0 10% 7%);
+    --controls-border: hsl(215 28% 17%);
+    --controls-hover: hsl(215 28% 17%);
+    --overlay-bg: rgba(0,0,0,0.4);
+    --handle-border: #0a0a10;
+
+    /* Premium platform accent (approved mockup 2026-08-25,
+       design/premium-2026-08/mockup-platform.html, where it is named --brass).
+       Gold carries the thread, the accents and the primary action on the
+       investigate screen; red is left to mean risk and nothing else.
+       --hair is the mockup's structural hairline, replacing the old dark-red rules. */
+    --gold: #C9A55C;
+    --gold-hover: #D8B673;
+    --gold-soft: rgba(201, 165, 92, 0.42);
+    --gold-dim: rgba(201, 165, 92, 0.14);
+    --gold-ink: #0B0E15;
+    --hair: rgba(234, 229, 216, 0.09);
+
+    /* Shadcn tokens */
+    --background: 0 0% 5%;
+    --foreground: 210 40% 98%;
+    --card: 0 10% 7%;
+    --card-foreground: 210 40% 98%;
+    --popover: 0 10% 7%;
+    --popover-foreground: 210 40% 98%;
+    --primary: 0 84% 60%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 215 28% 17%;
+    --secondary-foreground: 210 40% 98%;
+    --muted: 215 28% 17%;
+    --muted-foreground: 215 20% 65%;
+    --accent: 215 28% 17%;
+    --accent-foreground: 210 40% 98%;
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 215 28% 17%;
+    --input: 215 28% 17%;
+    --ring: 0 84% 60%;
+    --radius: 0.5rem;
+  }
+
+  /* Light theme — layered white-on-gray (Linear/Figma pattern) */
+  [data-theme="light"] {
+    --bg-deep: #f8f8fa;
+    --bg-panel: #ffffff;
+    --bg-node: #ffffff;
+    --bg-surface: #f3f4f6;
+    --bg-dots: #d1d5db;
+    --text-primary: #1a1a2e;
+    --text-secondary: #4a4a5a;
+    --text-muted: #8a8a9a;
+    --border-panel: #e5e5ec;
+    --border-subtle: #e5e5ec;
+    --minimap-bg: #ffffff;
+    --minimap-mask: rgba(248,248,250,0.85);
+    --minimap-border: #e5e5ec;
+    --scrollbar-thumb: #c4c4cc;
+    --scrollbar-hover: #a1a1aa;
+    --controls-bg: #ffffff;
+    --controls-border: #e5e5ec;
+    --controls-hover: #f5f5f8;
+    --overlay-bg: rgba(0,0,0,0.2);
+    --handle-border: #ffffff;
+
+    /* #C9A55C is ~2.3:1 on white, below AA for text, so the light theme darkens
+       the gold to ~5:1 and flips the ink used on a solid gold fill. */
+    --gold: #8A6A28;
+    --gold-hover: #6F5520;
+    --gold-soft: rgba(138, 106, 40, 0.45);
+    --gold-dim: rgba(138, 106, 40, 0.10);
+    --gold-ink: #ffffff;
+    --hair: rgba(26, 26, 46, 0.10);
+
+    --background: 240 5% 98%;
+    --foreground: 240 20% 14%;
+    --card: 0 0% 100%;
+    --card-foreground: 240 20% 14%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 240 20% 14%;
+    --secondary: 240 5% 96%;
+    --secondary-foreground: 240 20% 14%;
+    --muted: 240 5% 96%;
+    --muted-foreground: 240 5% 46%;
+    --accent: 240 5% 96%;
+    --accent-foreground: 240 20% 14%;
+    --border: 240 6% 90%;
+    --input: 240 6% 90%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background text-foreground;
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  }
+}
+
+/* Landing page type system (premium direction, approved mockup 2026-08-25):
+   editorial serif for headlines, mono for anything read off the registry.
+   Inter stays the body face everywhere else in the app. */
+.font-editorial { font-family: 'Newsreader', Georgia, 'Times New Roman', serif; }
+.font-data { font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace; }
+/* Tailwind's font-serif / font-mono resolve to these same stacks (tailwind.config.js),
+   so the platform screens can use the utilities directly. */
+
+/* Gold accent helpers. Authored rather than generated so they sit outside
+   @layer utilities and both themes resolve from one --gold token, which is the
+   only way the ~200 literal-class light overrides below stay manageable. */
+.text-gold { color: var(--gold); }
+.text-gold-soft { color: var(--gold-soft); }
+.border-gold { border-color: var(--gold); }
+.border-gold-soft { border-color: var(--gold-soft); }
+.border-hair { border-color: var(--hair); }
+.bg-gold-dim { background-color: var(--gold-dim); }
+.hover-text-gold:hover { color: var(--gold); }
+.hover-border-gold:hover { border-color: var(--gold); }
+.hover-bg-gold-dim:hover { background-color: var(--gold-dim); }
+/* Solid gold fill. The ink colour flips with the theme, so callers never set
+   a text colour alongside it. */
+.btn-gold { background-color: var(--gold); color: var(--gold-ink); border: 1px solid var(--gold); }
+.btn-gold:hover:not(:disabled) { background-color: var(--gold-hover); border-color: var(--gold-hover); }
+
+/* React Flow Overrides */
+.react-flow__attribution {
+  display: none !important;
+}
+
+.react-flow__controls {
+  border-radius: 8px !important;
+  overflow: hidden !important;
+  border: 1px solid var(--controls-border) !important;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4) !important;
+}
+
+.react-flow__controls button {
+  background: var(--controls-bg) !important;
+  border-color: var(--controls-border) !important;
+  color: var(--text-primary) !important;
+  width: 28px !important;
+  height: 28px !important;
+}
+
+.react-flow__controls button:hover {
+  background: var(--controls-hover) !important;
+}
+
+.react-flow__controls button svg {
+  max-width: 14px !important;
+  max-height: 14px !important;
+  fill: currentColor !important;
+  stroke: currentColor !important;
+}
+
+.react-flow__minimap {
+  border-radius: 8px !important;
+  overflow: hidden !important;
+  border: 1px solid var(--controls-border) !important;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4) !important;
+}
+
+.react-flow__handle {
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+
+.react-flow__node:hover .react-flow__handle {
+  opacity: 1;
+}
+
+::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--scrollbar-thumb);
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--scrollbar-hover);
+}
+
+@keyframes fadeSlideIn {
+  from { opacity: 0; transform: translateX(10px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+.animate-slide-in {
+  animation: fadeSlideIn 0.2s ease-out;
+}
+
+@keyframes pulseGlow {
+  0%, 100% { box-shadow: 0 0 4px rgba(239, 68, 68, 0.2); }
+  50% { box-shadow: 0 0 12px rgba(239, 68, 68, 0.5); }
+}
+.pulse-glow {
+  animation: pulseGlow 2s ease-in-out infinite;
+}
+
+@keyframes pulseGlowGold {
+  0%, 100% { box-shadow: 0 0 4px rgba(201, 165, 92, 0.25); }
+  50% { box-shadow: 0 0 14px rgba(201, 165, 92, 0.5); }
+}
+.pulse-glow-gold {
+  animation: pulseGlowGold 2s ease-in-out infinite;
+}
+
+@keyframes scanPulse {
+  0%, 100% { opacity: 0.6; }
+  50% { opacity: 1; }
+}
+.scan-pulse {
+  animation: scanPulse 1.5s ease-in-out infinite;
+}
+
+/* Theme-aware backgrounds with opacity */
+.theme-node-bg {
+  background: color-mix(in srgb, var(--bg-node) 95%, transparent) !important;
+}
+.theme-panel-80 {
+  background: color-mix(in srgb, var(--bg-panel) 80%, transparent);
+}
+.theme-panel-60 {
+  background: color-mix(in srgb, var(--bg-panel) 60%, transparent);
+}
+.theme-panel-40 {
+  background: color-mix(in srgb, var(--bg-panel) 40%, transparent);
+}
+
+/* ═══ Light theme overrides ═══ */
+
+/* Controls & minimap */
+[data-theme="light"] .react-flow__controls {
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08) !important;
+}
+[data-theme="light"] .react-flow__controls button {
+  color: #4a4a5a !important;
+}
+[data-theme="light"] .react-flow__minimap {
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08) !important;
+}
+[data-theme="light"] .pulse-glow {
+  animation: pulseGlowLight 2s ease-in-out infinite;
+}
+[data-theme="light"] .pulse-glow-gold {
+  animation: pulseGlowGoldLight 2s ease-in-out infinite;
+}
+@keyframes pulseGlowGoldLight {
+  0%, 100% { box-shadow: 0 0 3px rgba(138, 106, 40, 0.14); }
+  50% { box-shadow: 0 0 9px rgba(138, 106, 40, 0.3); }
+}
+@keyframes pulseGlowLight {
+  0%, 100% { box-shadow: 0 0 3px rgba(220, 38, 38, 0.12); }
+  50% { box-shadow: 0 0 8px rgba(220, 38, 38, 0.25); }
+}
+
+/* Text: dark on light — override all hardcoded slate-* text colors */
+[data-theme="light"] .text-slate-100 { color: #1a1a2e !important; }
+[data-theme="light"] .text-slate-200 { color: #2a2a3e !important; }
+[data-theme="light"] .text-slate-300 { color: #3a3a4e !important; }
+[data-theme="light"] .text-slate-400 { color: #4a4a5a !important; }
+[data-theme="light"] .text-slate-500 { color: #6a6a7a !important; }
+[data-theme="light"] .text-slate-600 { color: #8a8a9a !important; }
+/* text-white: dark on light, EXCEPT inside colored buttons */
+[data-theme="light"] .text-white:not(.bg-red-600):not(.bg-red-700):not(.bg-orange-600):not(.bg-orange-700):not(.bg-emerald-600) { color: #1a1a2e !important; }
+[data-theme="light"] button.text-white,
+[data-theme="light"] button .text-white { color: #ffffff !important; }
+
+/* Brand accent: darken red for AA contrast on white */
+[data-theme="light"] .text-red-400 { color: #dc2626 !important; }
+[data-theme="light"] .text-red-500 { color: #b91c1c !important; }
+[data-theme="light"] .text-violet-400 { color: #7c3aed !important; }
+[data-theme="light"] .text-amber-400 { color: #d97706 !important; }
+[data-theme="light"] .text-emerald-400 { color: #059669 !important; }
+[data-theme="light"] .text-emerald-400\/70 { color: #059669 !important; }
+[data-theme="light"] .bg-emerald-500\/10 { background-color: #ecfdf5 !important; }
+[data-theme="light"] .border-emerald-500\/20 { border-color: #a7f3d0 !important; }
+[data-theme="light"] .bg-emerald-400 { background-color: #059669 !important; }
+[data-theme="light"] .text-orange-400 { color: #ea580c !important; }
+[data-theme="light"] .text-blue-400 { color: #2563eb !important; }
+[data-theme="light"] .text-yellow-400 { color: #ca8a04 !important; }
+[data-theme="light"] .text-yellow-300 { color: #a16207 !important; }
+[data-theme="light"] .text-yellow-200 { color: #854d0e !important; }
+
+/* Backgrounds: white cards on gray surface */
+[data-theme="light"] .bg-slate-900\/95,
+[data-theme="light"] .bg-slate-900\/90,
+[data-theme="light"] .bg-slate-900\/80,
+[data-theme="light"] .bg-slate-900\/60,
+[data-theme="light"] .bg-slate-900\/40,
+[data-theme="light"] .bg-slate-900\/30,
+[data-theme="light"] .bg-slate-900\/20 { background-color: #f3f4f6 !important; }
+[data-theme="light"] .bg-slate-800\/40,
+[data-theme="light"] .bg-slate-800\/50,
+[data-theme="light"] .bg-slate-800\/60 { background-color: #f5f5f8 !important; }
+[data-theme="light"] .bg-black\/40 { background-color: var(--overlay-bg) !important; }
+[data-theme="light"] .bg-gradient-to-br { background: #f8f8fa !important; }
+
+/* Red/violet/accent backgrounds: soft tinted instead of dark-mode opacity */
+[data-theme="light"] .bg-red-500\/5,
+[data-theme="light"] .bg-red-500\/10,
+[data-theme="light"] .bg-red-500\/15 { background-color: #fef2f2 !important; }
+[data-theme="light"] .bg-red-600\/20 { background-color: #fee2e2 !important; }
+[data-theme="light"] .bg-violet-500\/15 { background-color: #f5f3ff !important; }
+[data-theme="light"] .bg-emerald-500\/10,
+[data-theme="light"] .bg-emerald-500\/15 { background-color: #ecfdf5 !important; }
+[data-theme="light"] .bg-orange-500\/10,
+[data-theme="light"] .bg-orange-500\/15 { background-color: #fff7ed !important; }
+[data-theme="light"] .bg-blue-500\/5 { background-color: #eff6ff !important; }
+[data-theme="light"] .bg-yellow-500\/10,
+[data-theme="light"] .bg-yellow-500\/15 { background-color: #fefce8 !important; }
+[data-theme="light"] .bg-slate-500\/15 { background-color: #f1f5f9 !important; }
+
+/* Borders: visible but subtle on light */
+[data-theme="light"] .border-slate-800\/40,
+[data-theme="light"] .border-slate-800\/60,
+[data-theme="light"] .border-slate-700\/40,
+[data-theme="light"] .border-slate-700\/30,
+[data-theme="light"] .border-slate-700 { border-color: #e5e5ec !important; }
+[data-theme="light"] .border-red-900\/20,
+[data-theme="light"] .border-red-900\/30,
+[data-theme="light"] .border-red-900\/40 { border-color: #fecaca !important; }
+[data-theme="light"] .border-red-500\/20,
+[data-theme="light"] .border-red-500\/30 { border-color: #fca5a5 !important; }
+[data-theme="light"] .border-violet-500\/30,
+[data-theme="light"] .border-violet-500\/25 { border-color: #c4b5fd !important; }
+[data-theme="light"] .border-orange-500\/30,
+[data-theme="light"] .border-orange-500\/40 { border-color: #fed7aa !important; }
+[data-theme="light"] .border-emerald-500\/20,
+[data-theme="light"] .border-emerald-500\/30 { border-color: #a7f3d0 !important; }
+[data-theme="light"] .border-yellow-500\/20,
+[data-theme="light"] .border-yellow-500\/30 { border-color: #fde68a !important; }
+
+/* Node borders: stronger for visibility */
+[data-theme="light"] .border-red-500\/30 { border-color: #fca5a5 !important; }
+[data-theme="light"] .border-red-400 { border-color: #f87171 !important; }
+[data-theme="light"] .border-violet-400 { border-color: #a78bfa !important; }
+[data-theme="light"] .border-red-500\/50 { border-color: #f87171 !important; }
+[data-theme="light"] .border-amber-500\/40 { border-color: #fbbf24 !important; }
+[data-theme="light"] .border-orange-500\/40 { border-color: #fb923c !important; }
+[data-theme="light"] .border-yellow-400 { border-color: #facc15 !important; }
+
+/* Hover states */
+[data-theme="light"] .hover\:bg-slate-800\/40:hover,
+[data-theme="light"] .hover\:bg-slate-900\/40:hover { background-color: #eef0f4 !important; }
+[data-theme="light"] .hover\:border-red-400\/50:hover,
+[data-theme="light"] .hover\:border-red-400\/60:hover { border-color: #f87171 !important; }
+[data-theme="light"] .hover\:border-red-500\/30:hover { border-color: #ef4444 !important; }
+[data-theme="light"] .hover\:border-violet-400\/50:hover { border-color: #a78bfa !important; }
+[data-theme="light"] .hover\:border-orange-400\/60:hover { border-color: #fb923c !important; }
+[data-theme="light"] .hover\:border-amber-400\/50:hover { border-color: #fbbf24 !important; }
+[data-theme="light"] .hover\:border-slate-700\/60:hover { border-color: #d1d5db !important; }
+[data-theme="light"] .hover\:text-red-400:hover { color: #dc2626 !important; }
+[data-theme="light"] .hover\:text-white:hover { color: #1a1a2e !important; }
+[data-theme="light"] .hover\:bg-red-500\/10:hover { background-color: #fef2f2 !important; }
+[data-theme="light"] .hover\:bg-yellow-500\/10:hover { background-color: #fefce8 !important; }
+
+/* Buttons: bg-red-600 stays but hover adapts */
+[data-theme="light"] .bg-red-600 { background-color: #dc2626 !important; }
+[data-theme="light"] .hover\:bg-red-700:hover { background-color: #b91c1c !important; }
+
+/* Shadows on nodes instead of glows */
+[data-theme="light"] .theme-node-bg {
+  background: #ffffff !important;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+}
+
+/* Node handle borders adapt */
+[data-theme="light"] .react-flow__handle { border-color: #ffffff !important; }
+
+/* Chart overrides */
+[data-theme="light"] .recharts-cartesian-grid line { stroke: #e5e5ec !important; }
+
+/* Buttons: white text on colored bg must stay white */
+[data-theme="light"] .bg-red-600 .text-white,
+[data-theme="light"] .bg-red-600.text-white,
+[data-theme="light"] .bg-red-700 .text-white,
+[data-theme="light"] .bg-red-700.text-white { color: #ffffff !important; }
+[data-theme="light"] .bg-red-600,
+[data-theme="light"] .bg-red-600\/20 { color: #ffffff !important; }
+
+/* Scan bar buttons — keep white text on dark/colored buttons */
+[data-theme="light"] button.bg-red-600,
+[data-theme="light"] button.bg-red-700,
+[data-theme="light"] button.bg-orange-600,
+[data-theme="light"] button.bg-orange-700,
+[data-theme="light"] [class*="bg-red-600"],
+[data-theme="light"] [class*="bg-red-700"],
+[data-theme="light"] [class*="bg-orange-600"],
+[data-theme="light"] [class*="bg-orange-700"] { color: #ffffff !important; }
+[data-theme="light"] button.bg-red-600 *,
+[data-theme="light"] button.bg-red-700 *,
+[data-theme="light"] button.bg-orange-600 *,
+[data-theme="light"] button.bg-orange-700 *,
+[data-theme="light"] [class*="bg-red-600"] *,
+[data-theme="light"] [class*="bg-orange-600"] * { color: #ffffff !important; }
+
+/* Input/search field */
+[data-theme="light"] input,
+[data-theme="light"] .bg-background { background-color: #ffffff !important; color: #1a1a2e !important; }
+[data-theme="light"] input::placeholder { color: #8a8a9a !important; }
+[data-theme="light"] input:focus { border-color: #dc2626 !important; }
+
+/* Selected node panel — right sidebar bg */
+[data-theme="light"] .bg-slate-900 { background-color: #ffffff !important; }
+
+/* Scan bottom bar */
+[data-theme="light"] .border-red-900\/40 { border-color: #fecaca !important; }
+
+/* "Gaseste drum" button — yellow too faint, use stronger color */
+[data-theme="light"] .text-yellow-400\/70 { color: #b45309 !important; }
+[data-theme="light"] .hover\:text-yellow-400:hover { color: #92400e !important; }
+[data-theme="light"] .hover\:border-yellow-500\/40:hover { border-color: #f59e0b !important; }
+
+/* Toggle buttons (Firma/Persoana, Manual/Automat) */
+[data-theme="light"] .bg-slate-900\/40 { background-color: #f3f4f6 !important; }
+
+/* Path banner on light */
+[data-theme="light"] .bg-yellow-500\/10 { background-color: #fefce8 !important; }
+[data-theme="light"] .border-yellow-500\/30 { border-color: #fde68a !important; }
+[data-theme="light"] .text-yellow-300 strong { color: #92400e !important; }
+
+/* MiniMap node fill in light — override inline selected bg */
+[data-theme="light"] .shadow-\[0_0_20px_rgba\(239\2c 68\2c 68\2c 0\.3\)\] { box-shadow: 0 2px 8px rgba(239,68,68,0.15) !important; }
+[data-theme="light"] .shadow-\[0_0_20px_rgba\(139\2c 92\2c 246\2c 0\.25\)\] { box-shadow: 0 2px 8px rgba(139,92,246,0.15) !important; }
+
+/* Top toolbar/header bar */
+[data-theme="light"] .theme-panel-80 { background: color-mix(in srgb, #ffffff 90%, transparent) !important; }
+
+/* Tooltip popover */
+[data-theme="light"] [data-radix-popper-content-wrapper] [role="tooltip"] { background-color: #ffffff !important; color: #1a1a2e !important; border-color: #e5e5ec !important; }
+[data-theme="light"] [data-radix-popper-content-wrapper] [role="tooltip"] span { color: #1a1a2e !important; }
+
+/* Scan result stats boxes (companii, persoane, conexiuni) */
+[data-theme="light"] .bg-red-500\/10 { background-color: #fef2f2 !important; }
+[data-theme="light"] .bg-violet-500\/10 { background-color: #f5f3ff !important; }
+[data-theme="light"] .bg-amber-500\/10,
+[data-theme="light"] .bg-amber-500\/15 { background-color: #fffbeb !important; }
+[data-theme="light"] .bg-red-500\/5 { background-color: #fef2f2 !important; }
+
+/* Feedback popup — amber button light overrides */
+[data-theme="light"] .bg-amber-600 { background-color: #d97706 !important; }
+[data-theme="light"] .hover\:bg-amber-700:hover { background-color: #b45309 !important; }
+[data-theme="light"] button.bg-amber-600,
+[data-theme="light"] button.bg-amber-600 *,
+[data-theme="light"] .bg-amber-600 * { color: #ffffff !important; }
+[data-theme="light"] .bg-amber-500\/20 { background-color: #fef3c7 !important; }
+[data-theme="light"] .border-amber-500\/30 { border-color: #fbbf24 !important; }
+[data-theme="light"] .hover\:border-amber-500\/60:hover { border-color: #f59e0b !important; }
+[data-theme="light"] .text-amber-300 { color: #b45309 !important; }
+[data-theme="light"] .shadow-amber-500\/10 { --tw-shadow-color: rgba(245,158,11,0.1) !important; }
+[data-theme="light"] .shadow-lg.shadow-amber-500\/10 { box-shadow: 0 2px 8px rgba(245,158,11,0.15) !important; }
+[data-theme="light"] .shadow-2xl.shadow-amber-500\/10 { box-shadow: 0 4px 12px rgba(245,158,11,0.15) !important; }
+[data-theme="light"] textarea { background-color: #ffffff !important; color: #1a1a2e !important; }
+[data-theme="light"] textarea::placeholder { color: #8a8a9a !important; }
+[data-theme="light"] textarea:focus { border-color: #d97706 !important; }
+[data-theme="light"] input.focus\:border-amber-500\/50:focus { border-color: #d97706 !important; }
+
+/* Scan stats — text inside colored boxes */
+[data-theme="light"] .text-red-400\/70 { color: #dc2626 !important; }
+[data-theme="light"] .text-violet-400\/70 { color: #7c3aed !important; }
+[data-theme="light"] .text-amber-400\/70 { color: #d97706 !important; }
+
+/* Cookie consent banner */
+
+/* GDPR transparency notices (risk disclaimer + person data notice) */
+[data-theme="light"] .bg-slate-900\/30 { background-color: #f5f5f8 !important; }
+[data-theme="light"] .border-slate-800\/30 { border-color: #e5e5ec !important; }
+[data-theme="light"] .text-red-400\/60 { color: #dc2626 !important; }
+
+/* Mobile responsiveness - prevent iOS auto-zoom on focus and improve tap behavior */
+body {
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+@media (max-width: 767px) {
+  input, textarea, select {
+    font-size: 16px !important;
+  }
+}
+
+/* Landing hero: the gold thread that ties the headline to the web below.
+   Drawn only when the visitor has not asked for reduced motion. */
+@media (prefers-reduced-motion: no-preference) {
+  .thread-draw {
+    stroke-dasharray: 120;
+    stroke-dashoffset: 120;
+    animation: thread-draw 1.6s 0.3s ease forwards;
+  }
+  @keyframes thread-draw { to { stroke-dashoffset: 0; } }
+}
+
+/* Cookie banner (components/cookie-consent.js): rendered outside .lp, so it
+   carries the site colours itself, per resolved theme. */
+.cc-box { padding: 12px; border-radius: 12px; border: 1px solid #2a2e35; background: rgba(19, 22, 26, 0.96); color: #c9c8c4; box-shadow: 0 14px 34px rgba(0, 0, 0, .35); backdrop-filter: blur(10px); font-size: 11.5px; line-height: 1.5; }
+.cc-box a { color: #ff6a4d; text-decoration: underline; text-underline-offset: 2px; }
+.cc-row { display: flex; gap: 8px; margin-top: 8px; }
+.cc-btn { padding: 4px 11px; border-radius: 8px; font-size: 11.5px; font-weight: 600; border: 1px solid #3a3f47; background: transparent; color: #c9c8c4; cursor: pointer; }
+.cc-btn:hover { border-color: #e8381c; }
+.cc-accept { background: #e8381c; border-color: #e8381c; color: #fff; }
+.cc-accept:hover { background: #c92a10; }
+.cc-box[data-cc-theme='light'] { background: rgba(251, 250, 247, 0.97); border-color: #ddd8cd; color: #3b3f46; box-shadow: 0 14px 34px rgba(60, 50, 30, .14); }
+.cc-box[data-cc-theme='light'] a { color: #b8280f; }
+.cc-box[data-cc-theme='light'] .cc-btn { border-color: #c4beb2; color: #3b3f46; }
+.cc-box[data-cc-theme='light'] .cc-accept { background: #c92a10; border-color: #c92a10; color: #fff; }
+.cc-link { white-space: nowrap; }

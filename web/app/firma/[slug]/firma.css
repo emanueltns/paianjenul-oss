@@ -1,0 +1,126 @@
+/* /firma/<cui>-<slug>: the public company page in the C Detective language.
+   Built on the .lp tokens (app/landing.css) and the /investigate card classes
+   (components/investigate/investigate.css); only what those lack lives here. */
+
+.fm { display: flex; flex-direction: column; gap: 18px; }
+.fm-crumbs { font-family: 'Geist Mono', ui-monospace, monospace; font-size: 12px; color: var(--lp-dim); overflow-wrap: anywhere; }
+.fm-crumbs a { color: var(--lp-dim); }
+.fm-crumbs a:hover { color: var(--lp-heading); }
+.fm-crumbs .sep { color: var(--lp-sep); margin: 0 6px; }
+
+/* ONRC statuses can be a whole registry mention; the pill wraps instead of
+   pushing the card wider than a phone. */
+.fm .inv-pill { white-space: normal; text-transform: none; letter-spacing: .02em; font-size: 11.5px; line-height: 1.35; }
+.fm-sub { display: flex; flex-wrap: wrap; gap: 6px 14px; font-family: 'Geist Mono', ui-monospace, monospace; font-size: 12.5px; color: var(--lp-muted-2); }
+.fm-sub span { overflow-wrap: anywhere; }
+.fm .inv-actions .inv-btn:first-child { min-width: 200px; }
+
+.fm-kpis { grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); }
+.fm .inv-kpi .v { overflow-wrap: anywhere; }
+
+/* Definition rows: label column + value, stacked on phones. */
+.fm-dl { margin: 0; }
+.fm-dl > div { display: grid; grid-template-columns: 180px minmax(0, 1fr); gap: 14px; padding: 11px 20px; border-bottom: 1px solid var(--lp-line); }
+.fm-dl > div:last-child { border-bottom: 0; }
+.fm-dl dt { padding-top: 2px; }
+.fm-dl dd { margin: 0; font-size: 14px; color: var(--lp-text); overflow-wrap: anywhere; }
+
+.fm-people { list-style: none; margin: 0; padding: 0; }
+.fm-people li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 11px 20px; border-bottom: 1px solid var(--lp-line); }
+.fm-people li:last-child { border-bottom: 0; }
+.fm-people .nm { display: flex; align-items: center; gap: 10px; min-width: 0; font-weight: 600; color: var(--lp-heading); overflow-wrap: anywhere; }
+.fm-people .role { font-size: 13px; color: var(--lp-muted); text-align: right; }
+/* People after the first six. Opened, the toggle row stays between the sixth
+   and the seventh and offers to close the list again. */
+.fm-more { border-top: 1px solid var(--lp-line); }
+.fm-more > summary { list-style: none; cursor: pointer; }
+.fm-more > summary::-webkit-details-marker { display: none; }
+.fm-more[open] > summary { border-bottom: 1px solid var(--lp-line); }
+.fm-more:not([open]) > summary .fm-open, .fm-more[open] > summary .fm-shut { display: none; }
+
+.fm-table-wrap { overflow-x: auto; }
+.fm-table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+.fm-table th { text-align: left; font-weight: 400; padding: 10px 12px; border-bottom: 1px solid var(--lp-line); white-space: nowrap; }
+.fm-table th:first-child, .fm-table td:first-child { padding-left: 20px; }
+.fm-table th:last-child, .fm-table td:last-child { padding-right: 20px; }
+.fm-table td { padding: 10px 12px; border-bottom: 1px solid var(--lp-line); color: var(--lp-text); font-family: 'Geist Mono', ui-monospace, monospace; font-size: 12.5px; white-space: nowrap; font-feature-settings: 'tnum' 1; }
+.fm-table tbody tr:last-child td { border-bottom: 0; }
+.fm-table td.yr { color: var(--lp-muted-2); }
+.fm-table td.neg { color: var(--lp-bad); }
+.fm-empty { padding: 18px 20px; margin: 0; color: var(--lp-muted); font-size: 13.5px; }
+
+.fm-faq { padding: 4px 20px 8px; }
+.fm-faq > div { padding: 14px 0; border-bottom: 1px dashed var(--lp-line-2); }
+.fm-faq > div:last-child { border-bottom: 0; }
+.fm-faq h3 { margin: 0; font-size: 14.5px; font-weight: 600; color: var(--lp-heading); }
+.fm-faq p { margin: 6px 0 0; font-size: 13.5px; line-height: 1.55; color: var(--lp-muted); }
+
+.fm-similar { list-style: none; margin: 0; padding: 6px 0; }
+.fm-similar li { padding: 8px 20px; overflow-wrap: anywhere; font-size: 13.5px; }
+
+.fm-sec-t { font-size: 16px; font-weight: 600; color: var(--lp-heading); }
+
+.fm .inv-sec-h h2 { overflow-wrap: anywhere; }
+.fm .inv-kpi .v.neg { color: var(--lp-bad); }
+.fm-net-cta { padding: 12px 16px; }
+.fm-net { display: block; height: 190px; background-image: linear-gradient(var(--lp-grid) 1px, transparent 1px), linear-gradient(90deg, var(--lp-grid) 1px, transparent 1px); background-size: 20px 20px; }
+
+/* Desktop: two stacks (.inv-two, investigate.css). The left one holds the
+   identity, the balance sheet and the similar firms; the right one the people
+   and the network. Each stack has one part that takes the height left over,
+   so the stacks end level whichever is taller: the network preview on the
+   right, the balance sheet chart on the left. The chart stops growing once
+   the visitor opens the whole people list. In the narrow stack each person's
+   role goes under the name. */
+@media (min-width: 821px) {
+  .fm-cols { align-items: stretch; }
+  .fm-netcard { display: flex; flex-direction: column; }
+  .inv-col > .fm-netcard:last-child:has(.fm-net) { flex: 1; }
+  .fm-netcard .fm-net { flex: 1; height: auto; min-height: 190px; }
+  .fm-netcard .fm-net-cta { margin-top: auto; }
+  .fm-fin:has(.fm-chart) { display: flex; flex-direction: column; flex-grow: 1; }
+  .fm-cols:has(.fm-more[open]) .fm-fin { flex-grow: 0; }
+  .fm-chart { flex: 1; display: flex; flex-direction: column; }
+  .fm-chart .inv-chart { flex: 1; height: auto; min-height: 220px; }
+  .fm-admins .fm-people li { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+  .fm-admins .fm-people .role { text-align: left; font-size: 12.5px; padding-left: 42px; }
+}
+
+.fm-foot { display: flex; flex-direction: column; gap: 8px; padding-top: 18px; border-top: 1px solid var(--lp-line); font-size: 12.5px; line-height: 1.55; color: var(--lp-dim); }
+.fm-foot p { margin: 0; overflow-wrap: anywhere; }
+.fm-foot a { color: var(--lp-muted); text-decoration: underline; text-underline-offset: 2px; }
+.fm-foot a:hover { color: var(--lp-heading); }
+.fm-foot .url { font-family: 'Geist Mono', ui-monospace, monospace; font-size: 11.5px; text-decoration: none; }
+
+@media (max-width: 820px) {
+  .fm .inv-actions { display: flex; }
+  .fm .inv-actions .inv-btn:first-child { width: 100%; height: 46px; font-size: 15px; }
+  .fm-kpis { grid-template-columns: 1fr 1fr; }
+  /* One column: who runs the firm comes right after who it is. */
+  .fm-cols { display: flex; flex-direction: column; }
+  .fm-cols > .inv-col { display: contents; }
+  .fm-id { order: 1; }
+  .fm-admins { order: 2; }
+  .fm-fin { order: 3; }
+  .fm-netcard { order: 4; }
+  .fm-sim { order: 5; }
+  .fm-dl > div { grid-template-columns: 1fr; gap: 3px; padding: 10px 16px; }
+  .fm-people li { grid-template-columns: 1fr; gap: 4px; padding: 10px 16px; }
+  .fm-people .role { text-align: left; font-size: 12px; padding-left: 42px; }
+  /* Big amounts break before "lei" so all four columns fit a 360px phone. */
+  .fm-table th, .fm-table td { white-space: normal; vertical-align: top; }
+  .fm-table td { font-size: 11.5px; }
+  .fm-table th, .fm-table td { padding: 9px 6px; }
+  .fm-table th:first-child, .fm-table td:first-child { padding-left: 16px; }
+  .fm-table th:last-child, .fm-table td:last-child { padding-right: 16px; }
+  .fm-faq { padding: 2px 16px 6px; }
+  .fm-similar li { padding: 8px 16px; }
+  .fm-empty { padding: 16px; }
+}
+
+@media (max-width: 400px) {
+  .fm-table td { font-size: 11px; }
+  .fm-table th, .fm-table td { padding: 8px 4px; }
+  .fm-table th:first-child, .fm-table td:first-child { padding-left: 12px; }
+  .fm-table th:last-child, .fm-table td:last-child { padding-right: 12px; }
+}

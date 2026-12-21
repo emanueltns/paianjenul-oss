@@ -1,0 +1,76 @@
+/* /cont in the C Detective language: .lp tokens (app/landing.css) plus the
+   /investigate card and button classes. components/assistant-access.js
+   renders only here and uses these classes too. */
+
+.ct { max-width: 760px; margin: 0 auto; display: flex; flex-direction: column; gap: 18px; }
+.ct-head { display: flex; flex-direction: column; gap: 8px; margin-bottom: 4px; }
+.ct-head h1 { margin: 0; font-weight: 700; font-size: clamp(28px, 4vw, 38px); line-height: 1.08; letter-spacing: -.025em; }
+.ct-head p { margin: 0; font-size: 15px; color: var(--lp-muted); }
+
+.ct-card { padding: 22px; display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.ct-card h2 { margin: 0; font-size: 19px; font-weight: 600; letter-spacing: -.01em; }
+.ct-card h3 { margin: 6px 0 0; font-size: 14px; font-weight: 600; }
+.ct-card p { margin: 0; }
+.ct-title { display: flex; align-items: center; gap: 9px; }
+.ct-title svg { color: var(--lp-accent-ink); flex-shrink: 0; }
+.ct-text { font-size: 14px; line-height: 1.55; color: var(--lp-muted); }
+.ct-text strong { color: var(--lp-heading); font-weight: 600; }
+.ct-small { font-size: 12.5px; line-height: 1.5; color: var(--lp-dim); }
+.ct-small strong { color: var(--lp-heading); font-weight: 600; }
+.ct-small a, .ct-text a { color: var(--lp-accent-ink); text-decoration: underline; text-underline-offset: 2px; }
+.ct-email { font-family: 'Geist Mono', ui-monospace, monospace; font-size: 13px; color: var(--lp-muted-2); overflow-wrap: anywhere; margin-top: 4px !important; }
+.ct-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 12px; }
+
+.ct-note { display: flex; align-items: flex-start; gap: 10px; padding: 13px 16px; border-radius: 12px; border: 1px solid; font-size: 14px; line-height: 1.5; }
+.ct-note svg { flex-shrink: 0; margin-top: 2px; }
+.ct-note.ok { color: var(--lp-ok); border-color: color-mix(in srgb, var(--lp-ok) 40%, transparent); background: color-mix(in srgb, var(--lp-ok) 10%, transparent); }
+.ct-note.bad { color: var(--lp-bad); border-color: color-mix(in srgb, var(--lp-bad) 40%, transparent); background: color-mix(in srgb, var(--lp-bad) 10%, transparent); }
+.ct-note.accent { color: var(--lp-text); border-color: var(--lp-accent); background: var(--lp-accent-soft); }
+.ct-note b { font-weight: 600; }
+.ct-note .sub { color: var(--lp-muted); }
+.ct-loading { display: flex; align-items: center; gap: 8px; color: var(--lp-muted); font-size: 14px; }
+
+.ct-form { display: flex; gap: 10px; }
+.ct-input { flex: 1; min-width: 0; height: 44px; border-radius: 8px; border: 1px solid var(--lp-line-2); background: var(--lp-seg); padding: 0 14px; font-family: inherit; font-size: 14px; color: var(--lp-heading); outline: none; transition: border-color .15s; }
+.ct-input:focus { border-color: var(--lp-accent); }
+.ct .inv-btn { height: 44px; }
+.ct .inv-btn.sm { height: 34px; }
+
+.ct-dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 0; }
+.ct-dl dd { margin: 4px 0 0; font-size: 14.5px; color: var(--lp-text); }
+
+.ct-plans { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.ct-plan { border: 1px solid var(--lp-line-2); border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.ct-plan .price, .ct-price { font-size: 24px; font-weight: 700; letter-spacing: -.02em; color: var(--lp-heading); }
+.ct-plan .price span, .ct-price span { font-size: 13px; font-weight: 400; color: var(--lp-dim); letter-spacing: 0; }
+.ct-plan .inv-btn { margin-top: 10px; width: 100%; }
+.ct-plan.main { border-color: var(--lp-accent); background: var(--lp-accent-soft); }
+
+.ct-list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--lp-line); }
+.ct-list li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 11px 0; border-bottom: 1px solid var(--lp-line); }
+.ct-list .nm { font-size: 14px; font-weight: 600; color: var(--lp-heading); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ct-list .meta { font-family: 'Geist Mono', ui-monospace, monospace; font-size: 11.5px; color: var(--lp-dim); margin-top: 2px; overflow-wrap: anywhere; }
+.ct-list .mono { font-family: 'Geist Mono', ui-monospace, monospace; }
+.ct-icon { display: inline-flex; align-items: center; justify-content: center; gap: 6px; flex-shrink: 0; min-width: 34px; height: 34px; padding: 0 8px; border-radius: 8px; border: 1px solid transparent; background: transparent; color: var(--lp-dim); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; transition: color .15s, border-color .15s; }
+.ct-icon:hover { color: var(--lp-bad); border-color: var(--lp-line-2); }
+.ct-icon.accent { color: var(--lp-accent-ink); }
+.ct-icon.accent:hover { color: var(--lp-accent-ink-hover); }
+
+.ct-code { font-family: 'Geist Mono', ui-monospace, monospace; font-size: 12px; padding: 1px 6px; border-radius: 4px; background: var(--lp-seg); border: 1px solid var(--lp-line); color: var(--lp-heading); overflow-wrap: anywhere; }
+.ct-key { display: flex; align-items: center; gap: 8px; }
+.ct-key code { flex: 1; min-width: 0; word-break: break-all; padding: 6px 8px; }
+
+.ct-signout { align-self: flex-start; color: var(--lp-muted); }
+.ct-signout:hover { color: var(--lp-heading); }
+
+@media (max-width: 640px) {
+  .ct-card { padding: 18px 16px; }
+  .ct-form { flex-direction: column; }
+  .ct-form .ct-input { flex: none; width: 100%; }
+  .ct-form .inv-btn { width: 100%; }
+  .ct-dl, .ct-plans { grid-template-columns: 1fr; }
+}
+
+.ct-danger-title svg { color: var(--lp-bad); }
+.ct .ct-danger { color: var(--lp-bad); border-color: color-mix(in srgb, var(--lp-bad) 45%, transparent); }
+.ct .ct-danger:disabled { opacity: .5; cursor: not-allowed; }

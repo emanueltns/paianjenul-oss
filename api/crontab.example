@@ -1,0 +1,23 @@
+# Schedule that keeps the data current, as the hosted service runs it.
+# Install with `crontab -e`. PJ is the folder that holds these scripts.
+# Every builder downloads the newest public files itself, builds next to the
+# live database and swaps the new file in only when the build passes its checks.
+# run-builder.sh loads .env and starts the script.
+PJ=/opt/paianjenul/api
+
+# Company index (ONRC publishes early in the month). Keeps a copy of the
+# outgoing month first, which the history features read.
+10 4 10 * * $PJ/run-builder.sh refresh.py >> $PJ/refresh.log 2>&1
+# Authorised activities and the two smaller ONRC registers, from the same monthly package.
+30 3 11 * * $PJ/run-builder.sh caen.py >> $PJ/caen.log 2>&1
+40 3 11 * * $PJ/run-builder.sh registers.py >> $PJ/registers.log 2>&1
+# Yearly financial statements: reloads a year only when its file changed.
+40 4 12 * * $PJ/run-builder.sh financials.py >> $PJ/financials.log 2>&1
+# Associations and foundations.
+0 5 14 * * $PJ/run-builder.sh ngos.py build >> $PJ/ngos.log 2>&1
+# Public procurement contracts.
+20 4 20 * * $PJ/run-builder.sh procurement.py >> $PJ/procurement.log 2>&1
+# Sanctions lists change daily.
+20 5 * * * $PJ/run-builder.sh sanctions.py >> $PJ/sanctions.log 2>&1
+# VAT and inactive state: each firm is asked again once it is 30 days old.
+0 1 * * 0 $PJ/run-builder.sh anaf_status.py backfill --days 30 >> $PJ/anaf_status.log 2>&1
