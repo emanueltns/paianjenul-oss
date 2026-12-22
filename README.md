@@ -4,6 +4,36 @@ Paianjenul răspunde la întrebări despre firmele din România, din registre pu
 
 Făcut cu [freeapp.ai](https://freeapp.ai).
 
+## Cum arată
+
+Capturile sunt de pe [paianjenul.ro](https://paianjenul.ro), făcute la 22 decembrie 2026, cu date publice din ONRC și ANAF.
+
+**Căutarea.** O singură casetă pentru firme, CUI și persoane.
+
+![Caseta de căutare](docs/screenshots/cautare.png)
+
+**Fișa firmei.** Stare, cod CAEN, număr ONRC, data înregistrării și sediu, apoi cifrele din ultimul bilanț.
+
+![Fișa firmei](docs/screenshots/fisa-firma.png)
+
+![Cifra de afaceri, profitul, angajații și persoanele din conducere](docs/screenshots/cifre.png)
+
+**Rețeaua.** Firma și oamenii care o conduc. De la fiecare persoană ajungi la celelalte firme în care apare.
+
+![Rețeaua unei firme](docs/screenshots/retea.png)
+
+**Explorare avansată.** Filtre după județ, CAEN, cifră de afaceri și angajați, cu export Excel.
+
+![Explorare avansată cu filtre](docs/screenshots/explorare-avansata.png)
+
+**Bilanț pe 6 ani.**
+
+![Bilanț pe 6 ani](docs/screenshots/bilant.png)
+
+**Stare fiscală și sancțiuni.** Starea de TVA din registrele ANAF și verificarea pe listele UE, ONU și OFAC.
+
+![Stare fiscală ANAF și verificare de sancțiuni](docs/screenshots/verificari.png)
+
 Are două părți:
 
 | Folder | Ce este | Ce îi trebuie |
