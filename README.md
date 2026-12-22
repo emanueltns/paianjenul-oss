@@ -1,98 +1,98 @@
 # Paianjenul
 
-Paianjenul answers questions about Romanian companies from public registers: who runs a firm, which firms a person runs, turnover and profit, VAT state, court cases, public contracts and sanctions matches. The hosted service is at [paianjenul.ro](https://paianjenul.ro). This repository is the same product, for running on your own server.
+Paianjenul răspunde la întrebări despre firmele din România, din registre publice: cine conduce o firmă, ce firme conduce o persoană, cifra de afaceri și profitul, starea de TVA, dosarele din instanță, contractele publice și potrivirile cu listele de sancțiuni. Serviciul găzduit este la [paianjenul.ro](https://paianjenul.ro). Acest depozit este același produs, ca să îl rulezi pe serverul tău.
 
-It has two parts:
+Are două părți:
 
-| Folder | What it is | Needs |
+| Folder | Ce este | Ce îi trebuie |
 | --- | --- | --- |
-| `api/` | The data service. It builds SQLite databases from the open data that ONRC and ANAF publish on data.gov.ro and serves them over HTTP. Python standard library only. | Python 3.12 or newer (run on 3.12 and 3.14), `curl`, about 5 GB of free disk |
-| `web/` | The website and the assistant tools (MCP). Next.js 14. Accounts, saved investigations and requests are kept in MongoDB. | Node 18 or newer, MongoDB 7 |
+| `api/` | Serviciul de date. Construiește baze de date SQLite din datele deschise pe care ONRC și ANAF le publică pe data.gov.ro și le servește prin HTTP. Folosește doar biblioteca standard Python. | Python 3.12 sau mai nou (rulat pe 3.12 și 3.14), `curl`, cam 5 GB de spațiu liber pe disc |
+| `web/` | Site-ul și uneltele pentru asistenți (MCP). Next.js 14. Conturile, investigațiile salvate și cererile sunt ținute în MongoDB. | Node 18 sau mai nou, MongoDB 7 |
 
-No data file is included. The first run downloads the newest public files and builds the databases, and a monthly run keeps them current (see "Keep the data current").
+Depozitul nu conține niciun fișier de date. Prima rulare descarcă cele mai noi fișiere publice și construiește bazele de date, iar o rulare lunară le ține la zi (vezi „Ține datele la zi”).
 
-## 1. Run the data service
+## 1. Pornește serviciul de date
 
 ```bash
 cd api
-cp .env.example .env        # then fill in the two secrets
+cp .env.example .env        # apoi completează cele două secrete
 set -a; . ./.env; set +a
 
-# First build: downloads the newest ONRC files and builds onrc.db.
+# Prima construire: descarcă cele mai noi fișiere ONRC și construiește onrc.db.
 PAIANJENUL_API_UNIT="" python3 refresh.py --no-archive
 
-python3 server.py           # listens on 127.0.0.1:8117
+python3 server.py           # ascultă pe 127.0.0.1:8117
 curl -s localhost:8117/health
 ```
 
-- `PAIANJENUL_API_KEY` is the shared secret the website sends in `X-Api-Key`. With no key set, every `/api` call answers 401.
-- `PERSON_KEY_SECRET` keys the identifier that tells two people with the same name apart. Choose it once and keep it: changing it changes every person identifier.
-- `refresh.py` checks the build before it replaces the live file. It refuses a build where roles are missing or birth dates are not dates, so a changed column layout at the source cannot reach users.
-- The first build took about 6 minutes on a laptop and produced a 1.5 GB `onrc.db` (December 2026 files). With only this build the company card, both searches, the person graph and the history work. Features whose builder has not run answer `503 ... index not built`.
-- A new install does not know when a firm was struck off: ONRC publishes no such date, so `blocking.py` counts from the first month it saw the firm struck off. Run `python3 blocking.py seed-ckan` once before the first build to load the older strike-off lists that data.gov.ro still holds; without it, the rules that hide people 10 years after a strike-off, and sole traders after 1 year, only start to act from your first month on. (The seeding step was not test-run for this release.)
-- `PAIANJENUL_API_UNIT` names the systemd unit that `refresh.py` restarts after a swap. Leave it empty when you run the server another way, and restart it yourself.
+- `PAIANJENUL_API_KEY` este secretul comun pe care site-ul îl trimite în `X-Api-Key`. Fără o cheie setată, orice apel `/api` răspunde 401.
+- `PERSON_KEY_SECRET` este cheia identificatorului care deosebește două persoane cu același nume. Alege-o o singură dată și păstreaz-o: dacă o schimbi, se schimbă toți identificatorii de persoane.
+- `refresh.py` verifică baza construită înainte să înlocuiască fișierul live. Refuză o construire în care lipsesc funcțiile sau în care datele de naștere nu sunt date, așa că o schimbare de coloane la sursă nu poate ajunge la utilizatori.
+- Prima construire a durat cam 6 minute pe un laptop și a produs un `onrc.db` de 1,5 GB (fișierele din decembrie 2026). Doar cu această construire funcționează fișa firmei, ambele căutări, graful persoanelor și istoricul. Funcțiile al căror script de construire nu a rulat răspund `503 ... index not built`.
+- O instalare nouă nu știe când a fost radiată o firmă: ONRC nu publică această dată, așa că `blocking.py` numără din prima lună în care a văzut firma radiată. Rulează `python3 blocking.py seed-ckan` o singură dată, înainte de prima construire, ca să încarci listele mai vechi de radieri pe care data.gov.ro încă le ține. Fără acest pas, regulile care ascund persoanele la 10 ani după radiere, și persoanele fizice autorizate după 1 an, încep să acționeze abia din prima ta lună. (Pasul de încărcare nu a fost rulat de probă pentru această versiune.)
+- `PAIANJENUL_API_UNIT` este numele unității systemd pe care `refresh.py` o repornește după înlocuire. Las-o goală când pornești serverul altfel și repornește-l tu.
 
-### More data
+### Mai multe date
 
-The other builders are optional. Each adds one feature; the top of each file says what it reads and how to run it. Run for this release: `financials.py` (about 4 minutes, a 0.8 GB `financials.db` with the years 2020 to 2025) and `sanctions.py` (under a minute). The others were not test-run on a fresh install.
+Celelalte scripturi de construire sunt opționale. Fiecare adaugă o funcție; începutul fiecărui fișier spune ce citește și cum se rulează. Rulate pentru această versiune: `financials.py` (cam 4 minute, un `financials.db` de 0,8 GB cu anii 2020 până la 2025) și `sanctions.py` (sub un minut). Celelalte nu au fost rulate de probă pe o instalare nouă.
 
-| Script | Adds | The hosted service runs it |
+| Script | Ce adaugă | Serviciul găzduit îl rulează |
 | --- | --- | --- |
-| `financials.py` | yearly financial statements for every filer | monthly |
-| `caen.py` | authorised activities (CAEN) per company, for listings by county and activity | monthly, after `refresh.py` |
-| `registers.py` | members of family enterprises and branches in other EU states | monthly, after `refresh.py` |
-| `sanctions.py` | EU, UN and OFAC consolidated sanctions lists | daily |
-| `procurement.py` | public procurement contracts (SEAP) | monthly |
-| `courts.py` | court cases a company is party to (portal.just.ro) | on demand, when a card is opened |
-| `ngos.py` | associations and foundations | monthly |
-| `geo_build.py` | town coordinates, for the satellite view of the office locality | once |
-| `anaf_status.py` | VAT registration and inactive state | weekly |
-| `public_index.py` | the list of indexable firms the sitemaps read | run by `refresh.py` |
+| `financials.py` | situațiile financiare anuale ale tuturor firmelor care le depun | lunar |
+| `caen.py` | activitățile autorizate (CAEN) ale fiecărei firme, pentru liste pe județ și activitate | lunar, după `refresh.py` |
+| `registers.py` | membrii întreprinderilor familiale și sucursalele din alte state UE | lunar, după `refresh.py` |
+| `sanctions.py` | listele consolidate de sancțiuni UE, ONU și OFAC | zilnic |
+| `procurement.py` | contractele de achiziții publice (SEAP) | lunar |
+| `courts.py` | dosarele în care o firmă este parte (portal.just.ro) | la cerere, când se deschide o fișă |
+| `ngos.py` | asociații și fundații | lunar |
+| `geo_build.py` | coordonatele localităților, pentru vederea din satelit a localității sediului | o singură dată |
+| `anaf_status.py` | înregistrarea în scopuri de TVA și starea de inactivitate | săptămânal |
+| `public_index.py` | lista firmelor indexabile pe care o citesc sitemap-urile | rulat de `refresh.py` |
 
-### Keep the data current
+### Ține datele la zi
 
-ONRC publishes a new set of files early every month. The same command that made the first build makes the update:
+ONRC publică un set nou de fișiere la începutul fiecărei luni. Aceeași comandă care a făcut prima construire face și actualizarea:
 
 ```bash
-./run-builder.sh refresh.py      # loads .env, then runs the script
+./run-builder.sh refresh.py      # încarcă .env, apoi rulează scriptul
 ```
 
-- It downloads the newest files, builds a new index next to the live one, checks it, and only then swaps it in. A failed download or a failed check leaves the live data as it was.
-- An update run took about 11 minutes on a laptop (December 2026 files), and the service kept answering from the old index until the swap.
-- Without `--no-archive` it first keeps a compressed copy of the outgoing month in `PJ_ARCHIVE_DIR`, which the history features read.
-- `crontab.example` holds the schedule the hosted service uses for every builder.
-- `paianjenul-api.service.example` is the systemd unit of the hosted service. With it, the update restarts the data service by itself.
+- Descarcă cele mai noi fișiere, construiește un index nou lângă cel live, îl verifică și abia apoi îl pune în locul celui vechi. O descărcare eșuată sau o verificare eșuată lasă datele live așa cum erau.
+- O actualizare a durat cam 11 minute pe un laptop (fișierele din decembrie 2026), iar serviciul a răspuns din indexul vechi până la înlocuire.
+- Fără `--no-archive`, păstrează mai întâi o copie comprimată a lunii care iese, în `PJ_ARCHIVE_DIR`, din care citesc funcțiile de istoric.
+- `crontab.example` conține programul pe care serviciul găzduit îl folosește pentru fiecare script de construire.
+- `paianjenul-api.service.example` este unitatea systemd a serviciului găzduit. Cu ea, actualizarea repornește singură serviciul de date.
 
-Tests: `python3 -m unittest` inside `api/`. The tests that need a built `onrc.db` are skipped until one exists.
+Teste: `python3 -m unittest` în `api/`. Testele care au nevoie de un `onrc.db` construit sunt sărite până când există unul.
 
-## 2. Run the website
+## 2. Pornește site-ul
 
 ```bash
 cd web
-cp .env.example .env.local   # set MONGO_URL, DB_NAME, ANAF_UPSTREAM_BASE, ANAF_UPSTREAM_KEY
+cp .env.example .env.local   # setează MONGO_URL, DB_NAME, ANAF_UPSTREAM_BASE, ANAF_UPSTREAM_KEY
 npm ci
 npm run build
 cp -R public .next/standalone/ && cp -R .next/static .next/standalone/.next/
-set -a; . ./.env.local; set +a      # the production server does not read .env files itself
+set -a; . ./.env.local; set +a      # serverul de producție nu citește singur fișierele .env
 PORT=3000 node .next/standalone/server.js
 ```
 
-- `ANAF_UPSTREAM_BASE=http://127.0.0.1:8117/api` points the site at your data service, and `ANAF_UPSTREAM_KEY` must equal the service's `PAIANJENUL_API_KEY`. With neither set the site calls a third-party API that needs its own paid key.
-- Payments (Stripe) and satellite imagery are optional: with their keys unset the site runs and billing answers "not configured".
-- Sign-in works by an emailed link, so accounts need `RESEND_API_KEY` and `EMAIL_FROM`. Without them the site runs, and no email is sent.
-- `OAUTH_ORIGIN` is the address the assistant connector trusts: the public address of your site.
-- Visit statistics are off unless you set `NEXT_PUBLIC_UMAMI_SRC` and `NEXT_PUBLIC_UMAMI_ID`.
-- `docker-compose.yml` is a starting point for MongoDB plus the site. It has not been test-run for this release.
-- `.env.example` lists every setting the site reads.
-- Tests: `node --test tests/js/*.test.js` inside `web/`.
+- `ANAF_UPSTREAM_BASE=http://127.0.0.1:8117/api` îndreaptă site-ul spre serviciul tău de date, iar `ANAF_UPSTREAM_KEY` trebuie să fie egal cu `PAIANJENUL_API_KEY` al serviciului. Fără niciuna setată, site-ul apelează un API extern care cere propria cheie, cu plată.
+- Plățile (Stripe) și imaginile din satelit sunt opționale: fără cheile lor, site-ul rulează, iar facturarea răspunde „not configured”.
+- Autentificarea se face printr-un link trimis pe email, așa că pentru conturi trebuie `RESEND_API_KEY` și `EMAIL_FROM`. Fără ele site-ul rulează și nu se trimite niciun email.
+- `OAUTH_ORIGIN` este adresa în care are încredere conectorul pentru asistenți: adresa publică a site-ului tău.
+- Statisticile de vizitare sunt oprite dacă nu setezi `NEXT_PUBLIC_UMAMI_SRC` și `NEXT_PUBLIC_UMAMI_ID`.
+- `docker-compose.yml` este un punct de pornire pentru MongoDB plus site. Nu a fost rulat de probă pentru această versiune.
+- `.env.example` conține toate setările pe care le citește site-ul.
+- Teste: `node --test tests/js/*.test.js` în `web/`.
 
-## Licence
+## Licență
 
-[GNU Affero General Public License v3.0](LICENSE). If you run a modified version as a network service, you must offer its users the source of your version.
+[GNU Affero General Public License v3.0](LICENSE). Dacă rulezi o versiune modificată ca serviciu în rețea, trebuie să oferi utilizatorilor ei codul sursă al versiunii tale.
 
-The data comes from public sources under their own terms: ONRC and ANAF open data on data.gov.ro, the courts portal, SEAP, the EU, UN and OFAC sanctions lists, GeoNames.
+Datele vin din surse publice, fiecare cu termenii ei: datele deschise ONRC și ANAF de pe data.gov.ro, portalul instanțelor, SEAP, listele de sancțiuni UE, ONU și OFAC, GeoNames.
 
-Bundled third-party material keeps its own licence:
+Materialele terțe incluse își păstrează propria licență:
 
-- Fonts under the SIL Open Font License: Geist, Geist Mono, Inter, JetBrains Mono and Newsreader (`web/app/fonts/licences/`), Noto Sans (`web/lib/server/fonts/OFL.txt`).
-- The list of disposable email domains: CC0, credited in `web/lib/server/disposable-email.js`.
+- Fonturi sub SIL Open Font License: Geist, Geist Mono, Inter, JetBrains Mono și Newsreader (`web/app/fonts/licences/`), Noto Sans (`web/lib/server/fonts/OFL.txt`).
+- Lista domeniilor de email de unică folosință: CC0, cu sursa menționată în `web/lib/server/disposable-email.js`.
