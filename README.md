@@ -2,6 +2,8 @@
 
 Paianjenul răspunde la întrebări despre firmele din România, din registre publice: cine conduce o firmă, ce firme conduce o persoană, cifra de afaceri și profitul, starea de TVA, dosarele din instanță, contractele publice și potrivirile cu listele de sancțiuni. Serviciul găzduit este la [paianjenul.ro](https://paianjenul.ro). Acest depozit este același produs, ca să îl rulezi pe serverul tău.
 
+Făcut cu [freeapp.ai](https://freeapp.ai).
+
 Are două părți:
 
 | Folder | Ce este | Ce îi trebuie |
